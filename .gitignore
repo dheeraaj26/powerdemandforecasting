@@ -1,0 +1,38 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# Environment variables
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Model artifacts
+*.keras
+*.h5
+*.pkl
+
+# Raw datasets
+data/raw/
+
+# Generated outputs
+outputs/graphs/
+outputs/reports/
+
+# SQLite database
+*.db
+
+# Logs
+*.log
