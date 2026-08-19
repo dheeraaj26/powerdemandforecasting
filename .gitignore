@@ -24,6 +24,11 @@ Thumbs.db
 *.h5
 *.pkl
 
+# Keep the trained inference bundle so predict.py and clones can run without retraining
+!outputs/best_model.keras
+!outputs/scaler.pkl
+!outputs/feature_columns.pkl
+
 # Raw datasets
 data/raw/
 
