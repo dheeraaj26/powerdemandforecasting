@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import MinMaxScaler
 
-from src.config import FEATURE_COLUMNS_PATH, SCALER_PATH, TARGET_COLUMN
+from src.config import FEATURE_COLUMNS_PATH, METADATA_COLUMNS, SCALER_PATH, TARGET_COLUMN
 
 
 def get_feature_columns(df: pd.DataFrame) -> list[str]:
@@ -26,10 +26,11 @@ def get_feature_columns(df: pd.DataFrame) -> list[str]:
     Keeping this in one function ensures train, evaluate, and predict all use
     the identical feature set.
     """
+    excluded = METADATA_COLUMNS | {TARGET_COLUMN}
     feature_cols = [
         col
         for col in df.columns
-        if col not in {"date", TARGET_COLUMN} and pd.api.types.is_numeric_dtype(df[col])
+        if col not in excluded and pd.api.types.is_numeric_dtype(df[col])
     ]
     if not feature_cols:
         raise ValueError("No numeric feature columns found for scaling.")

@@ -1,0 +1,16 @@
+{
+  "El Nino years": {
+    "MAE": 16.8328,
+    "RMSE": 21.1172,
+    "MAPE": 3.1284,
+    "R2": 0.6405,
+    "avg_demand": 531.8454
+  },
+  "Non-El Nino years": {
+    "MAE": 16.4072,
+    "RMSE": 21.2911,
+    "MAPE": 2.7936,
+    "R2": 0.8781,
+    "avg_demand": 591.263
+  }
+}

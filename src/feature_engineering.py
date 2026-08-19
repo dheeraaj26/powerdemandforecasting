@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 
 from src.config import (
+    DROP_WEATHER_COLUMNS,
+    EL_NINO_YEARS,
     ENGINEERED_DATASET_PATH,
     FINAL_DATASET_PATH,
     IMD_HEATWAVE_THRESHOLD_C,
@@ -21,6 +23,7 @@ from src.config import (
     MIN_ROWS_AFTER_FEATURES,
     ROLLING_WINDOW,
     TARGET_COLUMN,
+    WEATHER_RENAME_MAP,
 )
 
 
@@ -122,6 +125,8 @@ def print_feature_summary(before_rows: int, after_rows: int, df: pd.DataFrame) -
     print(f"Rows removed                 : {before_rows - after_rows:,}")
     print(f"Date range                   : {df['date'].min().date()} to {df['date'].max().date()}")
     print(f"Heatwave days                : {int(df['Heatwave'].sum()):,}")
+    if "el_nino_flag" in df.columns:
+        print(f"El Nino days                 : {int(df['el_nino_flag'].sum()):,}")
     print(f"Columns                      : {len(df.columns)}")
     print(separator)
 
@@ -154,6 +159,16 @@ def run_feature_engineering(
     df = pd.read_csv(in_path, parse_dates=["date"])
     if df.empty:
         raise ValueError(f"Input dataset is empty: {in_path.resolve()}")
+
+    rename_cols = {k: v for k, v in WEATHER_RENAME_MAP.items() if k in df.columns}
+    if rename_cols:
+        df = df.rename(columns=rename_cols)
+    drop_cols = [col for col in DROP_WEATHER_COLUMNS if col in df.columns]
+    if drop_cols:
+        df = df.drop(columns=drop_cols)
+
+    df["year"] = df["date"].dt.year
+    df["el_nino_flag"] = df["year"].isin(EL_NINO_YEARS).astype(int)
 
     before_rows = len(df)
     df = add_calendar_features(df)

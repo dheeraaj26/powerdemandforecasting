@@ -24,12 +24,14 @@ POWER_RAW_PATH = DATA_RAW_DIR / "power.csv"
 FINAL_DATASET_PATH = DATA_PROCESSED_DIR / "final_dataset.csv"
 ENGINEERED_DATASET_PATH = DATA_PROCESSED_DIR / "engineered_dataset.csv"
 
-MODEL_PATH = MODELS_DIR / "best_model.keras"
-SCALER_PATH = MODELS_DIR / "scaler.pkl"
-FEATURE_COLUMNS_PATH = MODELS_DIR / "feature_columns.pkl"
+MODEL_PATH = OUTPUTS_DIR / "best_model.keras"
+SCALER_PATH = OUTPUTS_DIR / "scaler.pkl"
+FEATURE_COLUMNS_PATH = OUTPUTS_DIR / "feature_columns.pkl"
 DATABASE_PATH = MODELS_DIR / "predictions.db"
-TRAINING_HISTORY_PATH = REPORTS_DIR / "training_history.csv"
+TRAINING_HISTORY_PATH = OUTPUTS_DIR / "training_history.csv"
 METRICS_PATH = REPORTS_DIR / "evaluation_metrics.json"
+EL_NINO_COMPARISON_PATH = OUTPUTS_DIR / "el_nino_comparison.json"
+TEST_PREDICTIONS_PATH = OUTPUTS_DIR / "test_predictions.csv"
 
 # ---------------------------------------------------------------------------
 # Target & column mappings
@@ -58,6 +60,12 @@ IMD_HEATWAVE_THRESHOLD_C = 40.0
 LAG_PERIODS = [1, 3, 7]
 ROLLING_WINDOW = 7
 MIN_ROWS_AFTER_FEATURES = 1000
+
+# Known El Niño years used for comparative evaluation (not model inputs).
+EL_NINO_YEARS = {2014, 2015, 2016, 2018, 2019, 2023, 2024}
+
+# Columns kept alongside sequences for grouping / dashboard metadata only.
+METADATA_COLUMNS = {"date", "year", "el_nino_flag"}
 
 # ---------------------------------------------------------------------------
 # Model & training hyperparameters
