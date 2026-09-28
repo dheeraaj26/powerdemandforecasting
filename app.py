@@ -156,7 +156,7 @@ def render_about() -> None:
     st.header("About This Project")
     st.markdown(
         """
-        **Final-year project:** Deep Learning Model for Forecasting Daily Electricity
+        **Project:** Deep Learning Model for Forecasting Daily Electricity
         Demand during Extreme Heatwaves in Maharashtra using Bidirectional LSTM (BiLSTM).
 
         The pipeline integrates historical weather observations (NASA POWER) with
@@ -167,7 +167,6 @@ def render_about() -> None:
         post-hoc evaluation so we can compare model accuracy and average demand between
         El Niño and Non-El Niño periods without leaking that flag into model inputs.
 
-        **Author:** Final-year engineering project  
         **Model:** Bidirectional LSTM (TensorFlow/Keras)  
         **Region:** Maharashtra, India
         """
