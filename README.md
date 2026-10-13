@@ -1,14 +1,31 @@
 # ⚡ Maharashtra Power Demand Forecasting
 
-> **Bidirectional LSTM deep learning model for daily electricity demand forecasting in Maharashtra, India — with special focus on extreme heatwave conditions and El Niño climate years.**
+<div align="center">
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15%2B-orange?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.28%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Deep Learning](https://img.shields.io/badge/Model-Bidirectional_LSTM-8A2BE2)](https://github.com/dheeraaj26/powerdemandforecasting)
+[![Evaluation](https://img.shields.io/badge/Test_MAPE-2.88%25-success)](https://github.com/dheeraaj26/powerdemandforecasting)
+[![License](https://img.shields.io/badge/License-MIT_Educational-green)](LICENSE)
+
+**Bidirectional LSTM deep learning model for daily electricity demand forecasting in Maharashtra, India — with special focus on extreme heatwave conditions and El Niño climate years.**
+
+[Explore Dashboard](#-streamlit-dashboard) • [Model Architecture](#-model-architecture) • [Results & Diagnostics](#-results) • [Presentation Deck](presentables/project_presentation.md) • [EDA Notebook](notebooks/01_Data_Analysis.ipynb)
+
+</div>
 
 ---
 
 ## 📌 Overview
 
-This project builds a **BiLSTM (Bidirectional Long Short-Term Memory)** neural network that predicts next-day electricity demand (in GWh) for Maharashtra using 12+ years of daily weather and grid data. The model uses a 30-day lookback window of weather observations and demand history to produce a single-step-ahead forecast.
+This project implements an end-to-end **Bidirectional Long Short-Term Memory (BiLSTM)** deep learning pipeline to predict next-day state-level electricity demand (in GWh) for **Maharashtra, India**. The pipeline integrates **12+ years of daily historical data (2013–2026; 4,777 observations)** combining satellite meteorological observations from NASA POWER with official grid dispatch records from POSOCO (Grid-India).
 
-A key analysis component compares model accuracy across **El Niño vs Non-El Niño** years to understand how anomalous climate patterns affect forecastability.
+### Key Highlights
+- **30-Day Lookback Horizon:** Formulates sliding temporal sequences encoding forward and backward temporal dependencies across 21 engineered features.
+- **Extreme Heatwave Surge Analysis:** Quantifies an empirical **`+56.67 GWh/day` (+12.5%)** demand surge when maximum daily temperatures breach the IMD heatwave threshold ($T_{\max} \ge 40.0^\circ\text{C}$).
+- **Climate Anomaly Benchmarking:** Segregates test-set evaluation into **El Niño vs Non-El Niño** regimes without leaking post-hoc climate classifications into model inputs.
+- **Interactive Decision Dashboard:** A 4-page Streamlit application for real-time dispatch planning, historical filtering, and model diagnostics.
 
 ---
 
@@ -17,253 +34,264 @@ A key analysis component compares model accuracy across **El Niño vs Non-El Ni�
 ```
 PowerDemandForecasting/
 │
-├── app.py                        # Streamlit dashboard (4 pages)
-├── train.py                      # CLI entry point for training
-├── predict.py                    # CLI entry point for evaluation
-├── check_columns.py              # Utility to inspect dataset columns
-├── requirements.txt              # Python dependencies
+├── app.py                            # Streamlit dashboard (Home, Prediction, Analytics, About)
+├── train.py                          # Root CLI entry point for model training
+├── predict.py                        # Root CLI entry point for evaluation
+├── check_columns.py                  # Dataset columns & health inspection script
+├── requirements.txt                  # Python dependencies
+│
+├── assets/                           # Presentation-grade diagrams & figures
+│   ├── model_architecture.png        # Stacked BiLSTM neural network diagram
+│   ├── dashboard_showcase.png        # Streamlit 4-page preview card
+│   ├── prediction_vs_actual.png      # Test-set forecast vs ground truth
+│   ├── loss_curve.png                # Training & validation loss per epoch
+│   ├── residuals.png                 # Model residual distribution
+│   ├── heatwave_analysis.png         # Heatwave vs normal demand bar chart
+│   ├── correlation_heatmap.png       # Feature correlation matrix
+│   └── demand_trend.png              # 12-year consumption growth curve
+│
+├── presentables/                     # Project presentation materials & deliverables
+│   ├── README.md                     # Index of deliverables
+│   ├── project_presentation.md       # Complete 12-slide presentation & viva guide
+│   └── executive_summary.md          # 2-page executive brief for grid stakeholders
+│
+├── notebooks/
+│   └── 01_Data_Analysis.ipynb        # Fully executed EDA & feature engineering notebook
 │
 ├── src/
-│   ├── config.py                 # Central config: paths, hyperparameters, constants
-│   ├── utils.py                  # NASA POWER + POSOCO data loaders
-│   ├── preprocessing.py          # Data cleaning, merging, humidity derivation
-│   ├── feature_engineering.py    # Calendar, weather, and demand history features
-│   ├── eda.py                    # Exploratory data analysis + plots
-│   ├── scaler.py                 # MinMaxScaler fit/transform/inverse-transform
-│   ├── sequence.py               # 30-day sliding window sequence builder
-│   ├── model.py                  # BiLSTM architecture definition
-│   ├── train.py                  # Training loop with callbacks
-│   └── predict.py                # Test-set evaluation + El Niño comparison
+│   ├── __init__.py
+│   ├── config.py                     # Central configuration: paths, hyperparameters, constants
+│   ├── download_data.py              # NASA POWER API fetcher & data status checker
+│   ├── utils.py                      # NASA POWER + POSOCO data loaders & header parsers
+│   ├── preprocessing.py              # Missing value interpolation & Magnus humidity derivation
+│   ├── feature_engineering.py        # Calendar, weather, and lag/rolling feature builder
+│   ├── eda.py                        # Exploratory data analysis & figure generator
+│   ├── scaler.py                     # MinMaxScaler fit/transform bundle (train-isolated)
+│   ├── sequence.py                   # 30-day sliding window sequence builder
+│   ├── model.py                      # Stacked BiLSTM Keras architecture definition
+│   ├── train.py                      # Training loop with EarlyStopping & ModelCheckpoint
+│   └── predict.py                    # Test evaluation & El Niño comparative metrics
 │
 ├── data/
-│   ├── raw/
-│   │   ├── weather.csv           # NASA POWER daily weather export
-│   │   └── power.csv             # POSOCO Maharashtra daily demand
+│   ├── raw/                          # Raw CSV files (weather.csv, power.csv)
 │   └── processed/
-│       ├── final_dataset.csv     # Merged + cleaned dataset
-│       └── engineered_dataset.csv# Feature-engineered dataset (model input)
+│       ├── final_dataset.csv         # Merged & cleaned historical dataset (4,846 rows)
+│       └── engineered_dataset.csv    # Feature-engineered model input (4,777 rows)
 │
-├── outputs/
-│   ├── best_model.keras          # Saved best model weights
-│   ├── scaler.pkl                # Fitted MinMaxScaler bundle
-│   ├── feature_columns.pkl       # Ordered feature column list
-│   ├── training_history.csv      # Loss per epoch
-│   ├── test_predictions.csv      # Actual vs predicted on test set
-│   ├── el_nino_comparison.json   # El Niño vs Non-El Niño metrics
-│   ├── prediction_vs_actual.png
-│   ├── residuals.png
-│   └── loss_curve.png
-│
-└── notebooks/
-    └── 01_Data_Analysis.ipynb    # Exploratory analysis notebook
+└── outputs/                          # Generated training artifacts & weights
+    ├── best_model.keras              # Saved Keras model (best validation loss checkpoint)
+    ├── scaler.pkl                    # Fitted MinMaxScaler bundle (features & target)
+    ├── feature_columns.pkl           # Ordered feature column names list
+    ├── training_history.csv          # Loss values recorded per epoch
+    ├── test_predictions.csv          # Date-aligned actual vs predicted test records
+    └── el_nino_comparison.json       # Comparative evaluation metrics
 ```
 
 ---
 
 ## 🧠 Model Architecture
 
-```
-Input: (batch, 30 days, N features)
-       ↓
-Bidirectional LSTM (128 units, return_sequences=True)
-       ↓
-Dropout (0.3)
-       ↓
-Bidirectional LSTM (64 units)
-       ↓
-Dropout (0.3)
-       ↓
-Dense (32, ReLU)
-       ↓
-Dense (1)  →  next-day demand (scaled)
-       ↓
-Inverse MinMaxScaler  →  GWh
+The neural network utilizes a stacked **Bidirectional Long Short-Term Memory** architecture capable of capturing long-term temporal dependencies and cyclic weekly oscillations.
+
+<div align="center">
+
+![Model Architecture](assets/model_architecture.png)
+
+</div>
+
+```mermaid
+graph TD
+    A["Input Sequences: (Batch, 30 Days, 21 Features)"] --> B["Bidirectional LSTM (128 Units, return_sequences=True)"]
+    B --> C["Dropout Regularization (0.30)"]
+    C --> D["Bidirectional LSTM (64 Units)"]
+    D --> E["Dropout Regularization (0.30)"]
+    E --> F["Dense Layer (32 Units, ReLU)"]
+    F --> G["Dense Output Layer (1 Unit, Linear)"]
+    G --> H["Inverse Target Scaler -> Next-Day Electricity Demand (GWh)"]
 ```
 
-| Hyperparameter | Value |
-|---|---|
-| Lookback window | 30 days |
-| Train / Val / Test | 70% / 15% / 15% |
-| Batch size | 32 |
-| Max epochs | 100 (early stopped at 38) |
-| Learning rate | 0.001 → 0.000031 (ReduceLROnPlateau) |
-| Loss | MSE |
-| Optimizer | Adam |
-| EarlyStopping patience | 15 |
+### Hyperparameter Specifications
+
+| Hyperparameter | Value | Description |
+|---|---|---|
+| **Lookback Window** | `30 days` | Input memory sequence feeding the first recurrent layer |
+| **Train / Val / Test Split** | `70% / 15% / 15%` | Chronological split (zero future-leakage) |
+| **Batch Size** | `32` | Mini-batch stochastic gradient descent |
+| **Max Epochs** | `100` | Early stopped at **Epoch 38** via validation monitoring |
+| **Initial Learning Rate** | `0.001` | Scaled to `3.1e-5` via `ReduceLROnPlateau` |
+| **Loss Function** | `MSE` | Mean Squared Error |
+| **Optimizer** | `Adam` | Adaptive Moment Estimation |
+| **EarlyStopping Patience** | `15` | Restores best weights from Epoch 23 |
 
 ---
 
-## 📊 Data Sources
+## 📊 Data Sources & Features
 
 | Dataset | Source | Description |
 |---|---|---|
-| `weather.csv` | [NASA POWER](https://power.larc.nasa.gov/) | Daily weather at Maharashtra centroid: avg/max/min temperature, dew point, wind speed, solar radiation, cloud cover |
-| `power.csv` | [POSOCO / Grid-India](https://www.grid-india.in/) | Daily state-wise energy consumed (GWh); Maharashtra column extracted |
+| `weather.csv` | [NASA POWER](https://power.larc.nasa.gov/) | Daily satellite reanalysis at Maharashtra centroid (`19.75°N, 75.71°E`): Avg/Max/Min Temperature, Dew Point, Wind Speed, Solar Radiation, Cloud Cover |
+| `power.csv` | [POSOCO / Grid-India](https://www.grid-india.in/) | Daily state-wise energy consumption (GWh); Maharashtra extracted from National Load Despatch Centre reports |
 
-### Features engineered from raw data
+### Feature Engineering Taxonomy
 
-| Category | Features |
-|---|---|
-| **Calendar** | Year, Month, Day, Weekday, Quarter, Weekend |
-| **Weather** | Avg/Max/Min Temperature, Dew Point, Wind Speed, Solar Radiation, Cloud Cover, Humidity, Temperature Range, Heat Index, Heatwave flag |
-| **Demand history** | lag_1, lag_3, lag_7, rolling_mean_7, rolling_std_7 |
-| **Post-hoc only** | el_nino_flag (NOT a model input) |
+| Category | Engineered Features | Operational Rationale |
+|---|---|---|
+| **Calendar** | `Year`, `Month`, `Day`, `Weekday`, `Quarter`, `Weekend` | Captures annual demand growth and commercial weekend load drop |
+| **Meteorological** | `Avg_Temperature`, `Max_Temperature`, `Min_Temperature`, `Dew_Point`, `Wind_Speed`, `Solar_Radiation`, `Cloud_Cover` | Primary thermodynamic variables governing thermal discomfort |
+| **Heat Stress** | `Humidity` (Magnus formula), `Temperature_Range`, `Heat_Index`, `Heatwave` ($\mathbb{I}[T_{\max} \ge 40^\circ\text{C}]$) | Directly models exponential cooling appliance uptake during heatwaves |
+| **Demand History** | `lag_1`, `lag_3`, `lag_7`, `rolling_mean_7`, `rolling_std_7` | High-correlation autoregressive anchors ($r = +0.984$ for lag-1) |
+| **Post-Hoc Flag** | `el_nino_flag` | **Excluded from model inputs**; strictly used for retrospective climate analysis |
 
-> **Heatwave flag** uses IMD criterion: daily maximum temperature ≥ 40°C.  
-> **El Niño years** flagged: {2014, 2015, 2016, 2018, 2019, 2023, 2024} — used for evaluation only, never as model input.
+<div align="center">
 
----
+| Heatwave Demand Impact | 12-Year Demand Trajectory |
+|:---:|:---:|
+| ![Heatwave Analysis](assets/heatwave_analysis.png) | ![Demand Trend](assets/demand_trend.png) |
 
-## 📈 Results
-
-| Period | MAE (GWh) | RMSE (GWh) | MAPE (%) | R² |
-|---|---|---|---|---|
-| **El Niño years** | 16.83 | 21.12 | 3.13 | 0.64 |
-| **Non-El Niño years** | 16.41 | 21.29 | 2.79 | 0.88 |
-
-Test set covers: **2024-07-13 → 2026-05-30** (687 days)
-
-> The lower R² in El Niño years reflects the model's reduced ability to capture anomalous climate patterns — expected behaviour given that El Niño introduces weather regimes not well-represented in training data.
+</div>
 
 ---
 
-## 🚀 Setup & Usage
+## 📈 Results & Diagnostics
 
-### 1. Install dependencies
+The model was evaluated on the held-out test split covering **2024-07-13 to 2026-05-30 (687 days)**:
 
-```bash
-pip install -r requirements.txt
-```
+| Metric | Overall Test Set | El Niño Test (2024) | Non-El Niño Test (2025–2026) |
+|---|:---:|:---:|:---:|
+| **Mean Absolute Error (MAE)** | **16.51 GWh** | **16.83 GWh** | **16.41 GWh** |
+| **Root Mean Squared Error (RMSE)**| **21.25 GWh** | **21.12 GWh** | **21.29 GWh** |
+| **Mean Absolute Percentage Error (MAPE)** | **2.88%** | **3.13%** | **2.79%** |
+| **Coefficient of Determination ($R^2$)** | **0.8799** | **0.6405** | **0.8781** |
+| **Average Demand Observed** | 575.46 GWh | 531.85 GWh | 591.26 GWh |
 
-Or using the project virtual environment:
+<div align="center">
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate        # Windows
-pip install -r requirements.txt
-```
+### Test Set Forecast vs Actual Demand
+![Prediction vs Actual](assets/prediction_vs_actual.png)
 
-### 2. Add raw data
+| Training & Validation Loss Curve | Residual Error Distribution |
+|:---:|:---:|
+| ![Loss Curve](assets/loss_curve.png) | ![Residuals](assets/residuals.png) |
 
-Place the following files in `data/raw/`:
-- `weather.csv` — NASA POWER daily CSV export for Maharashtra
-- `power.csv`   — POSOCO compiled daily state demand CSV
+</div>
 
-### 3. Run the pipeline (in order)
-
-```bash
-# Step 1 — Preprocess and merge datasets
-python -m src.preprocessing
-
-# Step 2 — Feature engineering
-python -m src.feature_engineering
-
-# Step 3 — (Optional) Exploratory data analysis
-python -m src.eda
-
-# Step 4 — Train the BiLSTM model
-python src/train.py
-
-# Step 5 — Evaluate on test set
-python src/predict.py
-```
-
-### 4. Launch the dashboard
-
-```bash
-streamlit run app.py
-```
-
-Open: [http://localhost:8502](http://localhost:8502)
+> **Climate Regime Insight:** The model achieves low absolute percentage error ($<3.2\%$) across both periods. However, the drop in $R^2$ during the 2024 El Niño period reflects anomalous weather variations not well-represented in baseline historical distributions.
 
 ---
 
 ## 🖥️ Streamlit Dashboard
 
-The interactive dashboard has four pages:
+An interactive dashboard is provided for dispatch operators and researchers to inspect daily forecasts, error distributions, and climate anomalies.
 
-| Page | Content |
+<div align="center">
+
+![Streamlit Dashboard Showcase](assets/dashboard_showcase.png)
+
+</div>
+
+| Page | Functionality |
 |---|---|
-| **Home** | Project overview and key highlights |
-| **Prediction** | Interactive date-range filter, Actual vs Forecast line chart, MAE metric, raw data table |
-| **Analytics** | El Niño vs Non-El Niño error comparison charts, full metrics table, saved output plots |
-| **About** | Methodology description |
+| **🏠 Home** | Executive briefing, pipeline status, and project objectives |
+| **📈 Prediction** | Interactive date-range slider, live Actual vs Forecast line charts, dynamic MAE calculation, and exportable data table |
+| **📊 Analytics** | El Niño vs Non-El Niño error bar charts, full metrics table, and diagnostic plots |
+| **ℹ️ About** | Technical documentation, IMD standards, and architectural specifications |
+
+To launch the dashboard locally:
+```bash
+streamlit run app.py
+```
+Open your browser at **`http://localhost:8502`**.
 
 ---
 
-## 📦 Requirements
+## 🚀 Setup & Execution Guide
 
+### 1. Clone & Environment Setup
+
+```bash
+git clone https://github.com/dheeraaj26/powerdemandforecasting.git
+cd powerdemandforecasting
+
+# Create and activate virtual environment
+python -m venv .venv
+.venv\Scripts\activate          # Windows PowerShell / CMD
+# source .venv/bin/activate     # Linux / macOS
+
+# Install dependencies
+pip install -r requirements.txt
 ```
-pandas>=2.0.0,<3.0.0
-numpy>=1.24.0,<3.0.0
-tensorflow>=2.15.0,<3.0.0
-scikit-learn>=1.3.0,<2.0.0
-joblib>=1.3.0,<2.0.0
-matplotlib>=3.7.0,<4.0.0
-seaborn>=0.13.0,<1.0.0
-streamlit>=1.28.0,<2.0.0
+
+### 2. Verify Datasets & Columns
+
+The repository includes pre-processed datasets (`data/processed/final_dataset.csv` and `data/processed/engineered_dataset.csv`). Inspect columns using:
+
+```bash
+python check_columns.py
 ```
 
----
+*(Optional) To check or re-download raw satellite weather from NASA POWER API:*
+```bash
+python -m src.download_data --fetch-weather
+```
 
-## ⚙️ Configuration
+### 3. Run Pipeline via CLI
 
-All paths, hyperparameters, and constants live in [`src/config.py`](src/config.py). Change them once there — every module picks them up automatically.
+```bash
+# Step 1: Preprocess raw data (if starting from raw)
+python -m src.preprocessing
 
-Key constants:
+# Step 2: Engineer heatwave and temporal features
+python -m src.feature_engineering
 
-```python
-LOOKBACK_DAYS          = 30
-TRAIN_RATIO            = 0.70
-VAL_RATIO              = 0.15
-BATCH_SIZE             = 32
-EPOCHS                 = 100
-LEARNING_RATE          = 1e-3
-PATIENCE               = 15
-IMD_HEATWAVE_THRESHOLD_C = 40.0
-EL_NINO_YEARS          = {2014, 2015, 2016, 2018, 2019, 2023, 2024}
+# Step 3: Run Exploratory Data Analysis & generate report
+python -m src.eda
+
+# Step 4: Train BiLSTM model (or use pre-trained outputs/best_model.keras)
+python train.py --epochs 100 --batch-size 32
+
+# Step 5: Evaluate on held-out test set
+python predict.py
+```
+
+### 4. Interactive Jupyter Notebook
+
+Explore the full end-to-end data analysis narrative:
+```bash
+jupyter notebook notebooks/01_Data_Analysis.ipynb
 ```
 
 ---
 
 ## 🔑 Key Design Decisions
 
-| Decision | Rationale |
+| Decision | Engineering & Scientific Rationale |
 |---|---|
-| **Chronological train/val/test split** | Time-series data must be split in order; random shuffling would cause temporal leakage |
-| **MinMaxScaler fitted on train only** | Fitting on all data would leak future value ranges into training — data leakage |
-| **Separate feature and target scalers** | Target scaler enables clean inverse-transform of predictions back to GWh |
-| **lag_7 feature** | Electricity demand has a 7-day weekly cycle; same weekday last week is a strong anchor |
-| **El Niño flag excluded from inputs** | El Niño classification is retroactive — cannot be known at prediction time |
-| **EarlyStopping + ReduceLROnPlateau** | Prevents overfitting; reduces LR before stopping to give the model additional refinement passes |
+| **Strict Chronological Splitting** | Time-series data must preserve temporal ordering. Shuffling or random K-fold splits would cause lookahead leakage. |
+| **Train-Only MinMaxScaler** | Normalisation parameters ($\min, \max$) are fitted exclusively on the 70% training split to prevent future value leakage. |
+| **Dual Scaler Bundling** | Feature array and target demand are fitted with separate scalers, enabling clean inverse-transformation back to real-world GWh. |
+| **IMD Heatwave Threshold ($40^\circ\text{C}$)** | Aligned with Indian Meteorological Department standards for Indian plains; captures non-linear AC load saturation. |
+| **Exclusion of `el_nino_flag` from Inputs** | El Niño classifications are determined retrospectively by climatologists and cannot be known in real-time operations. |
+| **EarlyStopping + ReduceLROnPlateau** | Halves learning rate upon plateau and halts training if validation loss fails to improve for 15 epochs, preventing overfitting. |
 
 ---
 
-## ⚠️ Limitations
+## ⚠️ Limitations & Future Work
 
-- **Temporal confound in El Niño comparison**: Only 2024 is the El Niño test year vs 2025–2026 for Non-El Niño. Year-on-year demand growth means the comparison is not purely climate-driven.
-- **No ablation study**: BiLSTM was not compared against LSTM or classical baselines (ARIMA, XGBoost).
-- **No uncertainty quantification**: Model produces point predictions only, not confidence intervals.
-- **Single-region**: Trained only on Maharashtra; not generalisable to other Indian states without retraining.
-- **Static pipeline**: No live data ingestion — relies on pre-saved CSV files.
+- **Temporal Confounder in Test Period:** The test set covers 2024 (El Niño) and 2025–2026 (Non-El Niño). Secular annual demand growth means climate impacts are intertwined with macroeconomic load growth.
+- **Single-Region Model:** Trained specifically for the state of Maharashtra; transferability to other state grids requires regional fine-tuning.
+- **Point Forecasts:** Currently generates deterministic point forecasts; future iterations will incorporate probabilistic quantile bounds via Monte Carlo Dropout.
 
 ---
 
-## 📁 Output Files
+## 📜 Deliverables & Presentables
 
-| File | Description |
-|---|---|
-| `outputs/best_model.keras` | Saved Keras model (best validation loss) |
-| `outputs/scaler.pkl` | Fitted MinMaxScaler bundle (feature + target) |
-| `outputs/feature_columns.pkl` | Ordered list of model input features |
-| `outputs/test_predictions.csv` | Date, actual demand, predicted demand, residual, flags |
-| `outputs/el_nino_comparison.json` | MAE/RMSE/MAPE/R² for El Niño vs Non-El Niño groups |
-| `outputs/prediction_vs_actual.png` | Line chart: actual vs predicted demand over test period |
-| `outputs/residuals.png` | Scatter plot: residuals vs predicted demand |
-| `outputs/loss_curve.png` | Training and validation MSE loss per epoch |
+- [Presentation Deck & Viva Guide](presentables/project_presentation.md)
+- [Executive Stakeholder Brief](presentables/executive_summary.md)
+- [Exploratory Analysis Notebook](notebooks/01_Data_Analysis.ipynb)
+- [Visual Assets Library](assets/)
 
 ---
 
-## 📜 License
+## 📄 License
 
-This project is for educational and research purposes.
+This repository is licensed under the MIT License for educational, academic, and research purposes.
