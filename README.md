@@ -115,13 +115,13 @@ graph TD
 | Hyperparameter | Value | Description |
 |---|---|---|
 | **Lookback Window** | `30 days` | Input memory sequence feeding the first recurrent layer |
-| **Train / Val / Test Split** | `70% / 15% / 15%` | Chronological split (zero future-leakage) |
+| **Train / Val / Test Split** | `70% / 11.6% / 18.4%` | Chronological split; test includes the full 2024 heatwave season |
 | **Batch Size** | `32` | Mini-batch stochastic gradient descent |
-| **Max Epochs** | `100` | Early stopped at **Epoch 38** via validation monitoring |
-| **Initial Learning Rate** | `0.001` | Scaled to `3.1e-5` via `ReduceLROnPlateau` |
+| **Max Epochs** | `100` | Early stopped at **Epoch 44** via validation monitoring |
+| **Initial Learning Rate** | `0.001` | Scaled to `6.25e-5` via `ReduceLROnPlateau` |
 | **Loss Function** | `MSE` | Mean Squared Error |
 | **Optimizer** | `Adam` | Adaptive Moment Estimation |
-| **EarlyStopping Patience** | `15` | Restores best weights from Epoch 23 |
+| **EarlyStopping Patience** | `15` | Restores best weights from Epoch 29 |
 
 ---
 
@@ -154,15 +154,15 @@ graph TD
 
 ## 📈 Results & Diagnostics
 
-The model was evaluated on the held-out test split covering **2024-07-13 to 2026-05-30 (687 days)**:
+The held-out forecast rows cover **2024-02-02 to 2026-05-30 (849 days)**. The first 30 test rows provide the sequence lookback context:
 
 | Metric | Overall Test Set | El Niño Test (2024) | Non-El Niño Test (2025–2026) |
 |---|:---:|:---:|:---:|
-| **Mean Absolute Error (MAE)** | **16.51 GWh** | **16.83 GWh** | **16.41 GWh** |
-| **Root Mean Squared Error (RMSE)**| **21.25 GWh** | **21.12 GWh** | **21.29 GWh** |
-| **Mean Absolute Percentage Error (MAPE)** | **2.88%** | **3.13%** | **2.79%** |
-| **Coefficient of Determination ($R^2$)** | **0.8799** | **0.6405** | **0.8781** |
-| **Average Demand Observed** | 575.46 GWh | 531.85 GWh | 591.26 GWh |
+| **Mean Absolute Error (MAE)** | **15.60 GWh** | **15.53 GWh** | **15.65 GWh** |
+| **Root Mean Squared Error (RMSE)**| **20.29 GWh** | **19.78 GWh** | **20.62 GWh** |
+| **Mean Absolute Percentage Error (MAPE)** | **2.70%** | **2.77%** | **2.65%** |
+| **Coefficient of Determination ($R^2$)** | **0.8762** | **0.8171** | **0.8856** |
+| **Average Demand Observed** | 579.08 GWh | 560.29 GWh | 591.26 GWh |
 
 <div align="center">
 

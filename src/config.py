@@ -72,8 +72,8 @@ METADATA_COLUMNS = {"date", "year", "el_nino_flag"}
 # ---------------------------------------------------------------------------
 LOOKBACK_DAYS = 30
 TRAIN_RATIO = 0.70
-VAL_RATIO = 0.15
-TEST_RATIO = 0.15
+VAL_RATIO = 0.116
+TEST_RATIO = 0.184
 
 BATCH_SIZE = 32
 EPOCHS = 100

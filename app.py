@@ -63,6 +63,39 @@ def inject_custom_styles(dark_mode: bool = False) -> None:
         img_bg = "transparent"
         img_pad = "0"
 
+    segmented_control_styles = ""
+    if dark_mode:
+        segmented_control_styles = """
+        .st-key-forecast_window button,
+        .st-key-ui_theme button {
+            background-color: #1E293B !important;
+            border-color: #475569 !important;
+            color: #F8FAFC !important;
+        }
+        .st-key-forecast_window button *,
+        .st-key-ui_theme button * {
+            color: #F8FAFC !important;
+        }
+        .st-key-forecast_window button[aria-pressed="true"],
+        .st-key-forecast_window button[aria-checked="true"],
+        .st-key-forecast_window button[aria-selected="true"],
+        .st-key-ui_theme button[aria-pressed="true"],
+        .st-key-ui_theme button[aria-checked="true"],
+        .st-key-ui_theme button[aria-selected="true"] {
+            background-color: #2563EB !important;
+            border-color: #2563EB !important;
+            color: #FFFFFF !important;
+        }
+        .st-key-forecast_window button[aria-pressed="true"] *,
+        .st-key-forecast_window button[aria-checked="true"] *,
+        .st-key-forecast_window button[aria-selected="true"] *,
+        .st-key-ui_theme button[aria-pressed="true"] *,
+        .st-key-ui_theme button[aria-checked="true"] *,
+        .st-key-ui_theme button[aria-selected="true"] * {
+            color: #FFFFFF !important;
+        }
+        """
+
     st.markdown(
         f"""
         <style>
@@ -248,6 +281,7 @@ def inject_custom_styles(dark_mode: bool = False) -> None:
             color: {text_primary};
             border-color: {border_color};
         }}
+        {segmented_control_styles}
         code {{
             background-color: {bg_subtle};
             color: {text_primary};
@@ -301,9 +335,17 @@ def render_hero(kicker: str, title: str, subtitle: str, badges: list[str]) -> No
     )
 
 
+def _file_revision(path: Path) -> int:
+    """Return a file version for cache keys, or zero when it does not exist."""
+    try:
+        return path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return 0
+
+
 @st.cache_data(show_spinner=False)
-def load_predictions() -> pd.DataFrame | None:
-    """Load saved test predictions if available."""
+def load_predictions(file_revision: int) -> pd.DataFrame | None:
+    """Load saved test predictions, keyed by their file modification time."""
     if not TEST_PREDICTIONS_PATH.is_file():
         return None
     df = pd.read_csv(TEST_PREDICTIONS_PATH, parse_dates=["date"])
@@ -316,8 +358,8 @@ def load_predictions() -> pd.DataFrame | None:
 
 
 @st.cache_data(show_spinner=False)
-def load_el_nino_comparison() -> dict | None:
-    """Load El Niño comparison metrics JSON."""
+def load_el_nino_comparison(file_revision: int) -> dict | None:
+    """Load El Niño metrics, keyed by the file modification time."""
     if not EL_NINO_COMPARISON_PATH.is_file():
         return None
     with EL_NINO_COMPARISON_PATH.open(encoding="utf-8") as handle:
@@ -325,8 +367,8 @@ def load_el_nino_comparison() -> dict | None:
 
 
 @st.cache_data(show_spinner=False)
-def load_engineered_dataset() -> pd.DataFrame | None:
-    """Load the full feature-engineered historical dataset."""
+def load_engineered_dataset(file_revision: int) -> pd.DataFrame | None:
+    """Load the historical dataset, keyed by the file modification time."""
     if not ENGINEERED_DATASET_PATH.is_file():
         return None
     df = pd.read_csv(ENGINEERED_DATASET_PATH, parse_dates=["date"])
@@ -337,8 +379,8 @@ def load_engineered_dataset() -> pd.DataFrame | None:
 
 
 @st.cache_data(show_spinner=False)
-def load_training_history() -> pd.DataFrame | None:
-    """Load epoch-by-epoch training history if available."""
+def load_training_history(file_revision: int) -> pd.DataFrame | None:
+    """Load training history, keyed by the file modification time."""
     if not TRAINING_HISTORY_PATH.is_file():
         return None
     df = pd.read_csv(TRAINING_HISTORY_PATH)
@@ -598,7 +640,7 @@ def render_overview(
             <div class="insight-card emerald">
                 <div class="insight-title">Strict Zero-Leakage Evaluation</div>
                 <p class="insight-body">
-                    70% / 15% / 15% chronological splits, train-isolated MinMaxScaler fitting, and
+                    70% / 11.6% / 18.4% chronological splits, train-isolated MinMaxScaler fitting, and
                     exclusion of post-hoc <code>el_nino_flag</code> labels from model input sequences.
                 </p>
             </div>
@@ -657,7 +699,7 @@ def render_forecast_explorer(predictions: pd.DataFrame | None, dark_mode: bool =
         kicker="Interactive Dispatch Inspection",
         title="Forecast Explorer",
         subtitle="Slice held-out test forecasts by date window, heatwave threshold, and climate regime.",
-        badges=["Test Split: 687 Days", "Dynamic Error Metrics", "CSV Export"],
+        badges=[f"Test Split: {len(predictions):,} Days", "Dynamic Error Metrics", "CSV Export"],
     )
 
     if predictions is None:
@@ -674,6 +716,7 @@ def render_forecast_explorer(predictions: pd.DataFrame | None, dark_mode: bool =
                 "Quick Window",
                 ["Full Test", "El Niño (2024)", "Non-El Niño (2025–26)", "Last 90 Days", "Custom"],
                 default="Full Test",
+                key="forecast_window",
             )
         with ctrl2:
             regime_filter = st.selectbox(
@@ -1125,7 +1168,7 @@ def render_model_architecture(
                 st.subheader("Training Configuration")
                 st.markdown(
                     """
-                    - **Split Strategy:** `70%` Train / `15%` Validation / `15%` Test (strict chronological order)
+                    - **Split Strategy:** `70%` Train / `11.6%` Validation / `18.4%` Test (strict chronological order)
                     - **Optimization:** `Adam` (`lr = 0.001`) with `ReduceLROnPlateau` and `MSE` loss
                     - **Regularization:** `Dropout(0.30)` + `EarlyStopping(patience=15, restore_best_weights=True)`
                     - **Scaling:** Separate `MinMaxScaler` for features & target fitted on train split only
@@ -1303,10 +1346,10 @@ def main() -> None:
     dark_mode = (selected_theme or "☀️ Light") == "🌙 Dark"
     inject_custom_styles(dark_mode)
 
-    predictions = load_predictions()
-    comparison = load_el_nino_comparison()
-    engineered = load_engineered_dataset()
-    history = load_training_history()
+    predictions = load_predictions(_file_revision(TEST_PREDICTIONS_PATH))
+    comparison = load_el_nino_comparison(_file_revision(EL_NINO_COMPARISON_PATH))
+    engineered = load_engineered_dataset(_file_revision(ENGINEERED_DATASET_PATH))
+    history = load_training_history(_file_revision(TRAINING_HISTORY_PATH))
 
     page = render_sidebar(predictions, engineered)
 
